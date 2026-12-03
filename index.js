@@ -77,14 +77,22 @@ exports.entrar = onCall(async ({ data = {} }) => {
   if (!snap || !snap.exists) throw fail("not-found", "No encontramos ese nombre. Escríbelo como lo registraste.");
   const d = snap.data();
   if (d.bloqueadoHasta && d.bloqueadoHasta.toMillis() > Date.now()) throw fail("resource-exhausted", "Demasiados intentos. Espera 15 minutos.");
-  const calc = Buffer.from(await hashPin(String(data.pin || ""), d.salt), "hex"), real = Buffer.from(d.pinHash, "hex");
-  if (calc.length !== real.length || !crypto.timingSafeEqual(calc, real)) {
+  const ok = d.legacy
+    ? iguales(sha("cetis69|" + String(data.pin || "")), d.pinHash)
+    : iguales(await hashPin(String(data.pin || ""), d.salt), d.pinHash);
+  if (!ok) {
     const n = (d.intentos || 0) + 1;
     await ref.update(n >= 5 ? { intentos: 0, bloqueadoHasta: Timestamp.fromMillis(Date.now() + 15 * 60e3) } : { intentos: n });
     throw fail("permission-denied", "PIN incorrecto.");
   }
   const tok = nuevoToken();
-  await ref.update({ tokenHash: sha(tok), intentos: 0, bloqueadoHasta: FieldValue.delete() });
+  const extra = {};
+  if (d.legacy) {
+    // Primer inicio de sesión tras la migración: el PIN se vuelve a cifrar con scrypt.
+    const salt = crypto.randomBytes(16).toString("hex");
+    Object.assign(extra, { salt, pinHash: await hashPin(String(data.pin), salt), legacy: FieldValue.delete() });
+  }
+  await ref.update({ tokenHash: sha(tok), intentos: 0, bloqueadoHasta: FieldValue.delete(), ...extra });
   return { token: tok, nombre: d.nombre };
 });
 
@@ -206,7 +214,7 @@ exports.adminEditar = onCall(conSecreto, async ({ data = {} }) => {
   }
   if (data.accion === "pin") {
     const pin = String(crypto.randomInt(10000)).padStart(4, "0"), salt = crypto.randomBytes(16).toString("hex");
-    await ref.update({ pinHash: await hashPin(pin, salt), salt, tokenHash: "", intentos: 0, bloqueadoHasta: FieldValue.delete() });
+    await ref.update({ pinHash: await hashPin(pin, salt), salt, legacy: FieldValue.delete(), tokenHash: "", intentos: 0, bloqueadoHasta: FieldValue.delete() });
     return { pin };
   }
   if (data.accion === "eliminar") {
