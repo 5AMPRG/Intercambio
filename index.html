@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Intercambio CETIS 69</title>
+<meta name="description" content="Regístrate, espera el sorteo y descubre a quién le regalas en el intercambio navideño de CETIS 69.">
+<meta property="og:title" content="Intercambio CETIS 69">
+<meta property="og:description" content="Regístrate, espera el sorteo y descubre a quién le regalas.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +100,31 @@ th{color:var(--muted);font-weight:500;font-size:.82rem}
 #toast .ic{color:var(--gold)}
 @media(max-width:520px){nav button span{display:none}nav button{padding:12px 16px}.glass{padding:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:55}
+.cuenta{display:none;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cuenta.show{display:flex}
+.cbox{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:64px;text-align:center;backdrop-filter:blur(10px)}
+.cbox b{display:block;font:400 1.5rem var(--serif);color:var(--gold)}
+.cbox span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+#toast{flex-wrap:wrap}
+#toast .btn.sm{margin-left:4px}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--cream)}
+th[data-sort] .ic{width:.8em;height:.8em;margin-left:2px;opacity:.7}
+tr.pend-del{opacity:.4}
+.excl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.excl-row select{flex:1;min-width:140px}
+.excl-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.excl-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:.88rem}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl-actions{display:flex;gap:4px}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;padding:20px}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea th,#printArea td{border:1px solid #999;padding:8px;text-align:left}
+}
 </style>
 </head>
 <body>
@@ -120,14 +150,25 @@ th{color:var(--muted);font-weight:500;font-size:.82rem}
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.400-1.500-2.500-1.500-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2c-1.100 0-2-.5-2.500-1.500M12 6.500v1.500M12 16v1.500"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4Z"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 10h10M8 14h8M10 18h4"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></symbol>
 </defs></svg>
 <canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
 
 <header>
   <div class="mark"><svg class="ic"><use href="#i-snow"/></svg></div>
   <h1>Intercambio <em>CETIS 69</em></h1>
   <p>Regístrate, espera el sorteo y descubre a quién le regalas. La suerte la decide el sistema.</p>
-  <div class="chips" id="chips"></div>
+  <div class="chips" id="chips"><span class="chip">Conectando…</span></div>
+  <div class="cuenta" id="cuenta">
+    <div class="cbox"><b id="cD">0</b><span>Días</span></div>
+    <div class="cbox"><b id="cH">0</b><span>Horas</span></div>
+    <div class="cbox"><b id="cM">0</b><span>Min</span></div>
+  </div>
 </header>
 
 <nav id="tabs">
@@ -218,15 +259,27 @@ th{color:var(--muted);font-weight:500;font-size:.82rem}
         <div id="cfgMsg"></div>
       </div>
       <div class="glass" style="--i:1">
+        <h2>Restricciones del sorteo</h2>
+        <p class="sub">Marca pares que no deben tocarse entre sí (por ejemplo, hermanos o pareja). Se aplican en ambos sentidos.</p>
+        <div class="excl-row">
+          <select id="exclA"></select>
+          <span class="sub" style="margin:0">no con</span>
+          <select id="exclB"></select>
+          <button class="btn sm" id="btnExclAdd" style="margin:0"><svg class="ic"><use href="#i-check"/></svg>Agregar</button>
+        </div>
+        <div class="excl-list" id="exclList"></div>
+      </div>
+      <div class="glass" style="--i:2">
         <h2>Registrados</h2>
         <p class="sub" id="adminSub"></p>
         <div class="row" style="margin-bottom:14px">
           <button class="btn sm ghost" id="btnVerAsig"><svg class="ic"><use href="#i-eye"/></svg>Ver asignaciones</button>
           <button class="btn sm ghost" id="btnCsv"><svg class="ic"><use href="#i-download"/></svg>Exportar CSV</button>
+          <button class="btn sm ghost" id="btnImprimir"><svg class="ic"><use href="#i-print"/></svg>Imprimir</button>
           <button class="btn sm gold" id="btnAdminSorteo"><svg class="ic"><use href="#i-wheel"/></svg>Sortear</button>
           <button class="btn sm ghost" id="btnReset"><svg class="ic"><use href="#i-refresh"/></svg>Reiniciar</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Nombre</th><th>Le regala a</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th data-sort="nombre">Nombre<svg class="ic"><use href="#i-sort"/></svg></th><th>Le regala a</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
         <div id="adminEmpty" class="empty" style="display:none">Aún no hay registros.</div>
       </div>
     </div>
@@ -235,6 +288,7 @@ th{color:var(--muted);font-weight:500;font-size:.82rem}
 
 <div class="ov" id="modal"><div class="glass mcard" id="mbody"></div></div>
 <div id="toast"></div>
+<div id="printArea" style="display:none"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -257,8 +311,11 @@ const refSorteo = doc(db, "intercambio_config", "sorteo");
 const DEF = { minimo: 4, registroAbierto: true, sorteado: false, fecha: "", lugar: "", presupuesto: "" };
 
 let participantes = [], config = { ...DEF }, sorteo = null;
-let adminOn = false, verAsig = false, usuarioId = null, girando = false;
-const vistos = new Set();
+let adminOn = sessionStorage.getItem("cetis_admin") === "1";
+let verAsig = false, usuarioId = sessionStorage.getItem("cetis_user") || null, girando = false;
+let ordenNombre = false, cargaInicial = false;
+const vistos = new Set(JSON.parse(sessionStorage.getItem("cetis_vistos") || "[]"));
+const pendDel = new Map();
 
 const $ = (id) => document.getElementById(id);
 const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
@@ -269,12 +326,13 @@ const porId = (id) => participantes.find((p) => p.id === id);
 const nombreDe = (id) => (porId(id) ? porId(id).nombre : "—");
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join("");
 
-function toast(t, icon = "star") {
+function toast(t, icon = "star", accion) {
   const el = $("toast");
-  el.innerHTML = ic(icon) + `<span>${esc(t)}</span>`;
+  el.innerHTML = ic(icon) + `<span>${esc(t)}</span>` + (accion ? `<button class="btn sm ghost" id="toastAccion">${esc(accion.label)}</button>` : "");
   el.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove("show"), 3400);
+  if (accion) $("toastAccion").onclick = () => { accion.fn(); el.classList.remove("show"); };
+  toast.t = setTimeout(() => el.classList.remove("show"), accion ? 5200 : 3400);
 }
 function msg(id, texto, tipo) {
   $(id).innerHTML = texto ? `<div class="msg ${tipo || ""}">${ic(tipo === "good" ? "check" : tipo === "err" ? "alert" : "star")}<span>${esc(texto)}</span></div>` : "";
@@ -290,6 +348,35 @@ const ask = (titulo, texto, ok = "Continuar") => new Promise((res) => {
 const sc = $("snow"), sx = sc.getContext("2d");
 const ajustar = () => { sc.width = innerWidth; sc.height = innerHeight; };
 ajustar(); addEventListener("resize", ajustar);
+
+/* Confeti */
+const cf = $("confetti"), cfx = cf.getContext("2d");
+const ajustarCf = () => { cf.width = innerWidth; cf.height = innerHeight; };
+ajustarCf(); addEventListener("resize", ajustarCf);
+function confeti() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const colores = ["#d8b46a", "#9b3340", "#7fd1ae", "#f3ead7", "#b3414f"];
+  const piezas = Array.from({ length: 110 }, () => ({
+    x: Math.random() * cf.width, y: -20 - Math.random() * cf.height * .3,
+    w: 6 + Math.random() * 6, h: 4 + Math.random() * 8,
+    vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3,
+    rot: Math.random() * Math.PI, vr: -.2 + Math.random() * .4,
+    c: colores[Math.floor(Math.random() * colores.length)]
+  }));
+  const t0 = performance.now();
+  (function paso(ahora) {
+    const t = ahora - t0;
+    cfx.clearRect(0, 0, cf.width, cf.height);
+    let vivos = 0;
+    piezas.forEach((p) => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y < cf.height + 20) vivos++;
+      cfx.save(); cfx.translate(p.x, p.y); cfx.rotate(p.rot);
+      cfx.fillStyle = p.c; cfx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cfx.restore();
+    });
+    if (t < 4500 && vivos) requestAnimationFrame(paso); else cfx.clearRect(0, 0, cf.width, cf.height);
+  })(t0);
+}
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
   const fl = Array.from({ length: 45 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2, v: .25 + Math.random() * .6, d: Math.random() * 6 }));
   (function a() {
@@ -352,13 +439,22 @@ async function mostrarRuleta(nombres, indice, titulo, sub, htmlResultado) {
   girando = false;
 }
 
-/* Sorteo: cadena aleatoria, nadie se queda sin pareja ni se toca a sí mismo */
-function generarAsignaciones(lista) {
+/* Sorteo: cadena aleatoria, nadie se queda sin pareja ni se toca a sí mismo.
+   Respeta restricciones (pares que no deben tocarse en ningún sentido). */
+function violaRestriccion(a, b, restricciones) {
+  return restricciones.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+function generarAsignaciones(lista, restricciones = []) {
   const ids = lista.map((p) => p.id);
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  const mapa = {};
-  ids.forEach((id, i) => (mapa[id] = ids[(i + 1) % ids.length]));
-  return mapa;
+  for (let intento = 0; intento < 3000; intento++) {
+    const copia = [...ids];
+    for (let i = copia.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copia[i], copia[j]] = [copia[j], copia[i]]; }
+    const mapa = {};
+    copia.forEach((id, i) => (mapa[id] = copia[(i + 1) % copia.length]));
+    const ok = Object.entries(mapa).every(([a, b]) => !violaRestriccion(a, b, restricciones));
+    if (ok) return mapa;
+  }
+  return null;
 }
 
 /* Renderizado */
@@ -374,7 +470,19 @@ function renderChips() {
   if (config.presupuesto) h += `<span class="chip">${ic("coin")}${esc(config.presupuesto)}</span>`;
   if (config.lugar) h += `<span class="chip">${ic("pin")}${esc(config.lugar)}</span>`;
   $("chips").innerHTML = h;
+  actualizarCuenta();
 }
+function actualizarCuenta() {
+  const caja = $("cuenta");
+  if (!config.fecha) { caja.classList.remove("show"); return; }
+  const dif = new Date(config.fecha + "T00:00:00").getTime() - Date.now();
+  if (dif <= 0) { caja.classList.remove("show"); return; }
+  caja.classList.add("show");
+  $("cD").textContent = Math.floor(dif / 86400000);
+  $("cH").textContent = Math.floor((dif % 86400000) / 3600000);
+  $("cM").textContent = Math.floor((dif % 3600000) / 60000);
+}
+setInterval(actualizarCuenta, 30000);
 function renderLista() {
   const q = $("buscar").value.trim().toLowerCase();
   const f = participantes.filter((p) => p.nombre.toLowerCase().includes(q));
@@ -399,18 +507,47 @@ function renderAdmin() {
   if (!adminOn) return;
   $("adminSub").textContent = `${participantes.length} registrados, ${config.sorteado ? "sorteo realizado" : "sorteo pendiente"}`;
   $("adminEmpty").style.display = participantes.length ? "none" : "block";
-  $("adminRows").innerHTML = participantes.map((p, i) => {
+  let lista = [...participantes];
+  if (ordenNombre) lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  $("adminRows").innerHTML = lista.map((p, i) => {
     const a = sorteo && sorteo.asignaciones && sorteo.asignaciones[p.id];
-    return `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${a ? `<span class="${verAsig ? "" : "blur"}">${esc(nombreDe(a))}</span>` : "—"}</td><td><button class="btn sm ghost" data-del="${esc(p.id)}" aria-label="Eliminar">${ic("trash")}</button></td></tr>`;
+    const pend = pendDel.has(p.id);
+    return `<tr class="${pend ? "pend-del" : ""}"><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${a ? `<span class="${verAsig ? "" : "blur"}">${esc(nombreDe(a))}</span>` : "—"}</td><td><div class="tbl-actions">
+      <button class="btn sm ghost" data-edit="${esc(p.id)}" aria-label="Editar">${ic("edit")}</button>
+      <button class="btn sm ghost" data-pin="${esc(p.id)}" aria-label="Restablecer PIN">${ic("key")}</button>
+      <button class="btn sm ghost" data-del="${esc(p.id)}" aria-label="Eliminar" ${pend ? "disabled" : ""}>${ic("trash")}</button>
+    </div></td></tr>`;
   }).join("");
+  renderExclusiones(lista);
+}
+function renderExclusiones(lista) {
+  const opciones = lista.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join("");
+  $("exclA").innerHTML = `<option value="">Persona A</option>` + opciones;
+  $("exclB").innerHTML = `<option value="">Persona B</option>` + opciones;
+  const restricciones = config.restricciones || [];
+  $("exclList").innerHTML = restricciones.length
+    ? restricciones.map(([a, b], i) => `<div class="excl-item"><span>${esc(nombreDe(a))} ↔ ${esc(nombreDe(b))}</span><button class="btn sm ghost" data-exclrm="${i}" aria-label="Quitar">${ic("x")}</button></div>`).join("")
+    : `<p class="sub" style="margin:0">Sin restricciones por ahora.</p>`;
 }
 function llenarConfigAdmin() {
   $("cfgMin").value = config.minimo; $("cfgAbierto").value = config.registroAbierto ? "1" : "0";
   $("cfgFecha").value = config.fecha || ""; $("cfgPres").value = config.presupuesto || ""; $("cfgLugar").value = config.lugar || "";
 }
-function resultadoHtml(destino) {
+function resultadoHtml(destino, yoId) {
   const r = porId(destino);
-  return `<div class="reveal"><p class="sub">Te tocó regalarle a</p><div class="big">${esc(r ? r.nombre : "—")}</div>${r && r.gustos ? `<div class="tip">${ic("bulb")}<span>Ideas de regalo: ${esc(r.gustos)}</span></div>` : ""}<div class="tip">${ic("lock")}<span>Es un secreto. No se lo digas a nadie.</span></div></div>`;
+  const miMensaje = (sorteo && sorteo.mensajes && sorteo.mensajes[yoId]) || "";
+  return `<div class="reveal"><p class="sub">Te tocó regalarle a</p><div class="big">${esc(r ? r.nombre : "—")}</div>${r && r.gustos ? `<div class="tip">${ic("bulb")}<span>Ideas de regalo: ${esc(r.gustos)}</span></div>` : ""}<div class="tip">${ic("lock")}<span>Es un secreto. No se lo digas a nadie.</span></div></div>
+  <label for="miMensaje">Déjale un mensaje anónimo (opcional)</label>
+  <textarea id="miMensaje" maxlength="200" placeholder="Feliz navidad, espero te guste tu regalo...">${esc(miMensaje)}</textarea>
+  <button class="btn sm" id="btnEnviarMsg" style="margin-top:10px">${ic("send")}Enviar mensaje</button>
+  <div id="msgEnviadoMsg"></div>`;
+}
+function mensajeRecibidoHtml(yo) {
+  if (!sorteo || !sorteo.asignaciones) return "";
+  const giverId = Object.keys(sorteo.asignaciones).find((k) => sorteo.asignaciones[k] === yo.id);
+  const texto = giverId && sorteo.mensajes && sorteo.mensajes[giverId];
+  if (!texto) return "";
+  return `<div class="glass" style="--i:1"><h3>${ic("mail")}Tu amigo secreto te dejó un mensaje</h3><p class="sub" style="color:var(--cream)">"${esc(texto)}"</p></div>`;
 }
 function renderMio() {
   const panel = $("mioPanel"), yo = usuarioId && porId(usuarioId);
@@ -419,11 +556,13 @@ function renderMio() {
   const destino = sorteo && sorteo.asignaciones && sorteo.asignaciones[yo.id];
   let h = `<div class="glass" style="--i:0"><h2>Hola, ${esc(yo.nombre.split(" ")[0])}</h2>`;
   if (config.sorteado && destino) {
-    h += vistos.has(yo.id) ? resultadoHtml(destino) : `<p class="sub">El sorteo ya se realizó. Gira tu ruleta para descubrir a quién le regalas.</p><button class="btn gold" id="btnRevelar">${ic("wheel")}Girar mi ruleta</button>`;
+    h += vistos.has(yo.id) ? resultadoHtml(destino, yo.id) : `<p class="sub">El sorteo ya se realizó. Gira tu ruleta para descubrir a quién le regalas.</p><button class="btn gold" id="btnRevelar">${ic("wheel")}Girar mi ruleta</button>`;
   } else h += `<div class="msg">${ic("snow")}<span>Aún no se realiza el sorteo. Mientras tanto, puedes editar tus ideas de regalo.</span></div>`;
   h += `</div>`;
+  if (config.sorteado && vistos.has(yo.id)) h += mensajeRecibidoHtml(yo);
   if (!config.sorteado) h += `<div class="glass" style="--i:1"><h3>Mis ideas de regalo</h3><textarea id="edGustos" maxlength="200">${esc(yo.gustos || "")}</textarea><button class="btn" id="btnGuardarPref">${ic("check")}Guardar cambios</button><div id="edMsg"></div></div>`;
-  h += `<button class="btn ghost" id="btnSalir" style="--i:2">${ic("out")}Salir</button>`;
+  h += `<div class="glass" style="--i:2"><p class="sub" style="margin:0">¿Olvidaste tu PIN o necesitas corregir tu nombre? Pide al organizador que lo haga desde el panel de admin.</p></div>`;
+  h += `<button class="btn ghost" id="btnSalir" style="--i:3">${ic("out")}Salir</button>`;
   panel.innerHTML = h;
 }
 function renderTodo() { renderChips(); renderLista(); renderSorteo(); renderAdmin(); renderMio(); }
@@ -466,20 +605,26 @@ $("btnEntrar").addEventListener("click", async () => {
   const p = porId(slug($("mioNombre").value));
   if (!p) return msg("mioMsg", "No encontramos ese nombre. Escríbelo como lo registraste.", "err");
   if (p.pin !== await hash($("mioPin").value)) return msg("mioMsg", "PIN incorrecto.", "err");
-  usuarioId = p.id; msg("mioMsg", ""); $("mioPin").value = ""; renderMio();
+  usuarioId = p.id; sessionStorage.setItem("cetis_user", p.id); msg("mioMsg", ""); $("mioPin").value = ""; renderMio();
 });
 
 $("mioPanel").addEventListener("click", async (e) => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.id === "btnSalir") { usuarioId = null; $("mioNombre").value = ""; renderMio(); }
+  if (t.id === "btnSalir") { usuarioId = null; sessionStorage.removeItem("cetis_user"); $("mioNombre").value = ""; renderMio(); }
   if (t.id === "btnGuardarPref") {
     try { await updateDoc(doc(colPart, usuarioId), { gustos: $("edGustos").value.trim() }); msg("edMsg", "Cambios guardados.", "good"); }
     catch { msg("edMsg", "No se pudo guardar.", "err"); }
   }
   if (t.id === "btnRevelar") {
     const destino = sorteo.asignaciones[usuarioId], otros = participantes.filter((p) => p.id !== usuarioId);
-    await mostrarRuleta(otros.map((p) => p.nombre), otros.findIndex((p) => p.id === destino), `Suerte, ${porId(usuarioId).nombre.split(" ")[0]}`, "Girando para descubrir a quién le regalas...", () => resultadoHtml(destino));
-    vistos.add(usuarioId); renderMio();
+    await mostrarRuleta(otros.map((p) => p.nombre), otros.findIndex((p) => p.id === destino), `Suerte, ${porId(usuarioId).nombre.split(" ")[0]}`, "Girando para descubrir a quién le regalas...", () => resultadoHtml(destino, usuarioId));
+    vistos.add(usuarioId); sessionStorage.setItem("cetis_vistos", JSON.stringify([...vistos])); confeti(); renderMio();
+  }
+  if (t.id === "btnEnviarMsg") {
+    try {
+      await updateDoc(refSorteo, { [`mensajes.${usuarioId}`]: $("miMensaje").value.trim() });
+      msg("msgEnviadoMsg", "Mensaje enviado. Tu amigo secreto lo verá.", "good");
+    } catch { msg("msgEnviadoMsg", "No se pudo enviar el mensaje.", "err"); }
   }
 });
 
@@ -491,11 +636,14 @@ async function ejecutarSorteo() {
   try {
     const fresco = await getDoc(refCfg);
     if (fresco.exists() && fresco.data().sorteado) return toast("El sorteo ya fue realizado.", "alert");
-    await setDoc(refSorteo, { asignaciones: generarAsignaciones(participantes), fecha: serverTimestamp(), total: participantes.length });
+    const asignaciones = generarAsignaciones(participantes, config.restricciones || []);
+    if (!asignaciones) return toast("No se pudo sortear respetando las restricciones. Quita alguna e inténtalo de nuevo.", "alert");
+    await setDoc(refSorteo, { asignaciones, mensajes: {}, fecha: serverTimestamp(), total: participantes.length });
     await setDoc(refCfg, { ...config, sorteado: true, registroAbierto: false }, { merge: true });
     const nombres = participantes.map((p) => p.nombre);
     await mostrarRuleta(nombres, Math.floor(Math.random() * nombres.length), "Sorteando", "El sistema está repartiendo las parejas...", () =>
       `<div class="reveal"><div class="big">Sorteo completado</div><div class="tip">${ic("lock")}<span>Cada persona entra a Mi intercambio con su nombre y PIN para descubrir a quién le tocó.</span></div></div>`);
+    confeti();
   } catch { toast("Ocurrió un error al realizar el sorteo.", "alert"); }
 }
 $("btnSorteo").addEventListener("click", ejecutarSorteo);
@@ -504,9 +652,10 @@ $("buscar").addEventListener("input", renderLista);
 
 function entrarAdmin() {
   if ($("adminPass").value === ADMIN_PASS) {
-    adminOn = true; $("adminLogin").style.display = "none"; $("adminPanel").style.display = "block"; llenarConfigAdmin(); renderTodo();
+    adminOn = true; sessionStorage.setItem("cetis_admin", "1"); $("adminLogin").style.display = "none"; $("adminPanel").style.display = "block"; llenarConfigAdmin(); renderTodo();
   } else msg("adminMsg", "Contraseña incorrecta.", "err");
 }
+if (adminOn) { $("adminLogin").style.display = "none"; $("adminPanel").style.display = "block"; }
 $("btnAdmin").addEventListener("click", entrarAdmin);
 $("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") entrarAdmin(); });
 
@@ -519,15 +668,81 @@ $("btnGuardarCfg").addEventListener("click", async () => {
 $("btnVerAsig").addEventListener("click", () => { verAsig = !verAsig; renderAdmin(); });
 $("btnReset").addEventListener("click", async () => {
   if (!await ask("¿Reiniciar el sorteo?", "Se borrará el sorteo actual y se reabrirá el registro.", "Reiniciar")) return;
-  try { await deleteDoc(refSorteo); await setDoc(refCfg, { ...config, sorteado: false, registroAbierto: true }, { merge: true }); vistos.clear(); toast("Sorteo reiniciado.", "refresh"); }
+  try { await deleteDoc(refSorteo); await setDoc(refCfg, { ...config, sorteado: false, registroAbierto: true }, { merge: true }); vistos.clear(); sessionStorage.removeItem("cetis_vistos"); toast("Sorteo reiniciado.", "refresh"); }
   catch { toast("No se pudo reiniciar.", "alert"); }
 });
 $("adminRows").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-del]"); if (!b) return;
-  if (config.sorteado) return toast("Reinicia el sorteo antes de eliminar participantes.", "alert");
-  const p = porId(b.dataset.del);
-  if (!p || !await ask("¿Eliminar participante?", `Se eliminará a ${p.nombre} del intercambio.`, "Eliminar")) return;
-  try { await deleteDoc(doc(colPart, p.id)); toast("Participante eliminado.", "trash"); } catch { toast("No se pudo eliminar.", "alert"); }
+  const bDel = e.target.closest("[data-del]");
+  const bEdit = e.target.closest("[data-edit]");
+  const bPin = e.target.closest("[data-pin]");
+
+  if (bDel) {
+    if (config.sorteado) return toast("Reinicia el sorteo antes de eliminar participantes.", "alert");
+    const p = porId(bDel.dataset.del);
+    if (!p || pendDel.has(p.id)) return;
+    if (!await ask("¿Eliminar participante?", `Se eliminará a ${p.nombre} del intercambio.`, "Eliminar")) return;
+    pendDel.set(p.id, setTimeout(async () => {
+      pendDel.delete(p.id);
+      try { await deleteDoc(doc(colPart, p.id)); } catch { toast("No se pudo eliminar.", "alert"); }
+    }, 5000));
+    renderAdmin();
+    toast(`${p.nombre} será eliminado.`, "trash", { label: "Deshacer", fn: () => { clearTimeout(pendDel.get(p.id)); pendDel.delete(p.id); renderAdmin(); } });
+  }
+
+  if (bEdit) {
+    const p = porId(bEdit.dataset.edit); if (!p) return;
+    openM(`<h3>Editar participante</h3><p class="sub">Corrige su nombre o sus ideas de regalo. El inicio de sesión sigue usando el nombre original de registro.</p>
+      <label for="edNom">Nombre</label><input id="edNom" value="${esc(p.nombre)}" maxlength="60">
+      <label for="edGus">Ideas de regalo</label><textarea id="edGus" maxlength="200">${esc(p.gustos || "")}</textarea>
+      <div class="row"><button class="btn ghost" data-r="0">Cancelar</button><button class="btn" data-r="1">Guardar</button></div><div id="editModalMsg"></div>`);
+    $("mbody").onclick = async (ev) => {
+      const r = ev.target.closest("[data-r]"); if (!r) return;
+      if (r.dataset.r === "0") return closeM();
+      try {
+        await updateDoc(doc(colPart, p.id), { nombre: $("edNom").value.trim() || p.nombre, gustos: $("edGus").value.trim() });
+        closeM(); toast("Participante actualizado.", "check");
+      } catch { msg("editModalMsg", "No se pudo guardar.", "err"); }
+    };
+  }
+
+  if (bPin) {
+    const p = porId(bPin.dataset.pin); if (!p) return;
+    openM(`<h3>Restablecer PIN</h3><p class="sub">Elige un nuevo PIN de 4 dígitos para ${esc(p.nombre)} y comunícaselo tú mismo; no queda guardado en ningún otro lugar.</p>
+      <label for="nuevoPin">Nuevo PIN</label><input id="nuevoPin" inputmode="numeric" maxlength="4" placeholder="••••">
+      <div class="row"><button class="btn ghost" data-r="0">Cancelar</button><button class="btn" data-r="1">Guardar</button></div><div id="pinModalMsg"></div>`);
+    $("mbody").onclick = async (ev) => {
+      const r = ev.target.closest("[data-r]"); if (!r) return;
+      if (r.dataset.r === "0") return closeM();
+      const nuevo = $("nuevoPin").value;
+      if (!/^\d{4}$/.test(nuevo)) return msg("pinModalMsg", "El PIN debe tener 4 números.", "err");
+      try { await updateDoc(doc(colPart, p.id), { pin: await hash(nuevo) }); closeM(); toast(`Nuevo PIN: ${nuevo}`, "key"); }
+      catch { msg("pinModalMsg", "No se pudo guardar.", "err"); }
+    };
+  }
+});
+
+document.querySelector('th[data-sort="nombre"]').addEventListener("click", () => { ordenNombre = !ordenNombre; renderAdmin(); });
+
+$("exclList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-exclrm]"); if (!b) return;
+  const restricciones = [...(config.restricciones || [])];
+  restricciones.splice(Number(b.dataset.exclrm), 1);
+  try { await setDoc(refCfg, { ...config, restricciones }, { merge: true }); } catch { toast("No se pudo quitar.", "alert"); }
+});
+$("btnExclAdd").addEventListener("click", async () => {
+  const a = $("exclA").value, b = $("exclB").value;
+  if (!a || !b || a === b) return toast("Elige dos personas distintas.", "alert");
+  const restricciones = [...(config.restricciones || [])];
+  if (restricciones.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast("Esa restricción ya existe.", "alert");
+  restricciones.push([a, b]);
+  try { await setDoc(refCfg, { ...config, restricciones }, { merge: true }); toast("Restricción agregada.", "check"); }
+  catch { toast("No se pudo guardar.", "alert"); }
+});
+
+$("btnImprimir").addEventListener("click", () => {
+  const filas = participantes.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${sorteo?.asignaciones?.[p.id] ? esc(nombreDe(sorteo.asignaciones[p.id])) : "—"}</td></tr>`).join("");
+  $("printArea").innerHTML = `<h2>Intercambio CETIS 69 — Asignaciones</h2><table><thead><tr><th>#</th><th>Nombre</th><th>Le regala a</th></tr></thead><tbody>${filas}</tbody></table>`;
+  window.print();
 });
 $("btnCsv").addEventListener("click", () => {
   const fila = (a) => a.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
